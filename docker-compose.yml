@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  axonserver:
+    image: axoniq/axonserver:latest-jdk-17
+    container_name: axonserver
+    hostname: axonserver
+    ports:
+      - "8024:8024"   # Axon Dashboard
+      - "8124:8124"   # Axon gRPC
+    environment:
+      - AXONSERVER_DEV_MODE=true
+    networks:
+      - axon-net
+
+  postgres:
+    image: postgres:15
+    container_name: postgres
+    restart: always
+    environment:
+      POSTGRES_USER: axonuser
+      POSTGRES_PASSWORD: axonpass
+      POSTGRES_DB: axondb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - axon-net
+
+networks:
+  axon-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
